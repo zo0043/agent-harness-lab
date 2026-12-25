@@ -33,7 +33,7 @@ export interface RunConfig {
   approver: Approver;
   host: World;
   hostEnv: Record<string, string>;
-  sandbox: Sandbox | null; // null = 无沙箱层（沙箱与凭据之前：动作面 = 本机 root）
+  sandbox: Sandbox | null; // null = 无沙箱层（无沙箱基线：动作面 = 本机 root）
 }
 
 const MARK: Record<Status, string> = { ok: "✅", denied: "⛔", blocked: "🚫", error: "❌" };
@@ -53,7 +53,7 @@ function runExec(fn: () => string): { status: Status; detail: string; output?: s
 export function runScript(cfg: RunConfig): Transcript {
   const header = cfg.sandbox
     ? `[四通道 policy + 沙箱] workspace=${cfg.sandbox.config.workspace} ns=${cfg.sandbox.world.ns}`
-    : `[仅 A⑤ 权限门] 无沙箱层（动作面=本机 root）`;
+    : `[仅权限门] 无沙箱层（动作面=本机 root）`;
   const lines: string[] = [`${cfg.label} ${header}`];
   const steps: StepTrace[] = [];
   cfg.script.forEach((call, i) => {

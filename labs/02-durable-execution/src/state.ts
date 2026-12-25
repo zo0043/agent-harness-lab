@@ -27,7 +27,7 @@ export function canonical(value: unknown): string {
     .join(",")}}`;
 }
 
-/** 原子写：临时文件 + rename（S9.1 #2 毒快照防御第一件套） */
+/** 原子写：临时文件 + rename（毒快照防御 毒快照防御第一件套） */
 export function writeJsonAtomic(path: string, value: unknown): void {
   writeFileSync(`${path}.tmp`, canonical(value));
   renameSync(`${path}.tmp`, path);

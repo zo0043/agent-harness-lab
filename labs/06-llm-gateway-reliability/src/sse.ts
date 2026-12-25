@@ -1,6 +1,5 @@
 // ============================================================
-// SSE 流式解析 —— API 与多模型路由 §S2
-//   照搬 harness-demo/src/llm.ts chatStream 三件事：
+// SSE 流式解析 —— LLM 网关与多模型路由//   照搬 harness-demo/src/llm.ts chatStream 三件事：
 //     ① \n\n 分帧（此处已由 provider 产帧，直接消费）② content 边收边拼
 //     ③ tool_calls 按 index 分槽、流结束整体 JSON.parse（绝不对单个片段 parse）
 //   新增两个生产分支：流中 error 帧 → 抛分类错误；缺 finish 帧 → incomplete=true

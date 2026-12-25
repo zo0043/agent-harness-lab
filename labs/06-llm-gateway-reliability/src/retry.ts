@@ -1,6 +1,5 @@
 // ============================================================
-// 失败分类 + 重试 —— API 与多模型路由 §S2
-//   4xx（契约违约）不重试；429 / 5xx / timeout / eof 指数退避 + jitter 重试
+// 失败分类 + 重试 —— LLM 网关与多模型路由//   4xx（契约违约）不重试；429 / 5xx / timeout / eof 指数退避 + jitter 重试
 //   jitter 用固定 seed 的确定性伪随机（mulberry32），不用 Math.random()
 // ============================================================
 import type { FailureClass, RetryDecision } from "./types.js";

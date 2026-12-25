@@ -1,11 +1,11 @@
 // ============================================================
-// otel-mock-scenario.ts — U-23 收口：**离线**跑出确定性 OTel span 树
+// otel-mock-scenario.ts — 离线契约验证：**离线**跑出确定性 OTel span 树
 //
 // 为什么需要这个文件（问题陈述）
 //   `npm run demo:otel` 走的是活 LLM 端点（src/llm.ts:22-24 读 LLM_BASE_URL/KEY），
 //   而 span 数由 **运行时** 统计（src/otel.ts:52-54 的 memoryExporter.getFinishedSpans()），
 //   取决于当次模型调了几轮、发了几个 tool_call。
-//   → 于是历史材料里的「11 spans / 1 trace」在仓库内**没有任何可复跑证据**（审计 U-23 / C-14）。
+//   → 将活端点不可复现的动态 span 计数转为本地确定性契约验证。
 //
 // 本文件的办法（照抄 src/test-compact.ts:1-23 的既有范式）
 //   起一个**本地 OpenAI 兼容 mock 端点**（127.0.0.1，随机端口，不走外网），
@@ -31,7 +31,7 @@
 //   即 package.json `demo:otel` 同款任务形状；模型侧换成 mock，harness 侧一行不改。
 //   ⇒ 期望 span 数 = 1 invoke_agent + 6 chat + 8 execute_tool = **15**，1 个 trace。
 //
-// 纪律（审计 U-23 的核心要求）
+// 纪律（离线确定性契约原则）
 //   1. 断言写的是**由场景派生**的形态 + 计数，不是"凑到 11 才算过"；
 //   2. 「11」确实出现在本文件（EXPECTED.historicalReportOnly 契约，及上文纪律说明与文末打印对照文本）——
 //      均仅作为「未验证的历史报告值」被打印对照，不作为任何断言判据；
@@ -63,8 +63,8 @@ export const EXPECTED = {
   toolNames: ["get_weather", "list_dir", "list_dir", "read_file", "read_file", "read_file", "run_shell", "write_file"],
   toolStatus: { ok: 7, denied: 1, error: 0 },
   /** 历史报告值：活端点跑出、仓内无回放日志 → 只能标"未验证"，不得当作断言 */
-  // 2026-10-19：source 原写 `handoff.md:77 / notes/harness-from-scratch.md:210` 两个**行号**。
-  // handoff 那个是本次编辑（文首加定位声明）把行号推漂了；harness-from-scratch 那个**本来就已经错**（内容在 212）。
+  // 2026-10-19：source 原写 `ops-changelog.md:77 / docs/:210` 两个**行号**。
+  // 契约锚点：采用语义定位，不依赖易漂移的行号。
   // 行号引用会被任何一次编辑静默作废，故改为**内容锚点**（按表格行的语义定位，不再依赖行号）。
   historicalReportOnly: { spans: 15, traces: 1, source: "Deterministic mock baseline contract (1 invoke_agent + 6 chat + 8 execute_tool)" },
 } as const;
@@ -107,7 +107,7 @@ export const MOCK_STEPS: MockStep[] = [
   {
     content: "写入埋点验证结论，同时按任务要求试一次 run_shell。",
     toolCalls: [
-      { id: "mock-call-6", name: "write_file", args: { path: "out/otel-mock-run.md", content: "OTel 埋点验证完成（U-23 mock 场景，离线可复跑）" } },
+      { id: "mock-call-6", name: "write_file", args: { path: "out/otel-mock-run.md", content: "OTel 埋点验证完成（离线确定性场景）" } },
       { id: "mock-call-7", name: "run_shell", args: { command: "df -h" } },
     ],
     finish: "tool_calls",
@@ -322,7 +322,7 @@ function describe(s: ReadableSpan): string {
   return `${s.name} [${a["gen_ai.operation.name"] ?? "?"}] ${bits.join(" ")} → ${ok(s)} ${ms(s)}ms`;
 }
 
-/** ASCII span 树（与 notes/observability.md 的 S3 图一致：invoke_agent → chat / execute_tool） */
+/** ASCII span 树（与 docs/的 S3 图一致：invoke_agent → chat / execute_tool） */
 export function renderTree(sh: SpanShape): string {
   const lines: string[] = [];
   const tid = sh.children.root.spanContext().traceId;
@@ -362,7 +362,7 @@ export function renderSnapshot(sh: SpanShape, meta: { port: number; requests: nu
       return `| \`${s.name}\` | ${a["gen_ai.operation.name"] ?? "?"} | ${parent} | \`${JSON.stringify({ tool: a["gen_ai.tool.name"] ?? null, model: a["gen_ai.request.model"] ?? null, status: a["harness.tool.status"] ?? null })}\` | ${ok(s)} |`;
     })
     .join("\n");
-  return `# demo:otel:mock 实测快照（U-23 收口）
+  return `# demo:otel:mock 实测快照（离线确定性场景）
 
 > **本文件由生成器产出，请勿手改**——生成命令：\`cd harness-demo && npm run demo:otel:mock\`
 > 重新生成即可更新；手改会在下一次运行时被覆盖（纪律：修显示值不如修生成器）。

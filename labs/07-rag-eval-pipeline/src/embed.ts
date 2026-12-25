@@ -1,5 +1,5 @@
 /**
- * Hash embedder——Embedder 接口的本课实现（S2）。
+ * Hash embedder——Embedder 接口的本实验实现（S2）。
  *
  * 它是什么：token → FNV-1a hash → 768 维桶 → 计数累积 → L2 归一（T2：归一化后点积 = cosine）。
  * 它不是什么：语义模型。它是"表面形式袋子"（bag of surface forms）：

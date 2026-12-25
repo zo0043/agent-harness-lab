@@ -1,8 +1,8 @@
 // ============================================================
-// 类型定义 —— durable execution §S7
+// 类型定义 —— durable execution 
 //   工具三分法（S4）：readonly / idempotent / nonidempotent
 //   三种崩溃注入点（S4）：A intent 前 / B intent 后 exec 前 / C exec 后未落盘
-//   处置（S3 决策树 + S8.2 判定表）：skip / replay / unknown→confirm→{exec,skip}
+//   处置（写路径决策树 + 恢复判定表 判定表）：skip / replay / unknown→confirm→{exec,skip}
 // ============================================================
 
 /** 工具三分法（S4）：同一操作执行两次，对世界的最终状态是否与执行一次相同 */

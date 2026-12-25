@@ -1,5 +1,5 @@
 // ============================================================
-// 决策门禁 —— data-flywheel §S2（关键指标不降 && 目标指标显著升 → propose；否则 reject）
+// 决策门禁 —— 数据飞轮与单变量归因（关键指标不降 && 目标指标显著升 → propose；否则 reject）
 //   禁 auto-apply：Decision.action 类型只有 propose/reject（无 apply 态，自动化止步于提案）
 // ============================================================
 import type { Decision, MetricReport } from './types.js';

@@ -1,6 +1,5 @@
 // ============================================================
-// 类型定义 —— API 与多模型路由 §S2
-//   六模块共享的契约：ProviderSpec / SSEFrame / 失败分类 / 路由任务 / 成本
+// 类型定义 —— LLM 网关与多模型路由//   六模块共享的契约：ProviderSpec / SSEFrame / 失败分类 / 路由任务 / 成本
 // ============================================================
 
 /** mock provider 能力矩阵（教学值；price = 每 1k token 单价） */
@@ -15,7 +14,7 @@ export interface ProviderSpec {
 /** 可注入故障种类（相对 harness-demo 新增 error-frame / eof 两分支） */
 export type FaultKind = "400" | "500" | "timeout" | "error-frame" | "eof";
 
-/** SSE 帧（OpenAI 兼容协议的教学子集） */
+/** SSE 帧（OpenAI 兼容协议的最小子集） */
 export type SSEFrame =
   | { type: "delta"; content?: string; tool_calls?: { index: number; id?: string; name?: string; arguments?: string }[] }
   | { type: "usage"; input: number; output: number; model: string }

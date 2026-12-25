@@ -1,5 +1,5 @@
 // ============================================================
-// 台账状态机 —— data-flywheel §S2（outcome_status pending → labeled / skipped）
+// 台账状态机 —— 数据飞轮与单变量归因（outcome_status pending → labeled / skipped）
 //   在线 T0：advanceStatus(rows, 0)；延迟 T+5 见 label.ts 的 backfillLabels。
 // ============================================================
 import type { LedgerRow } from './types.js';

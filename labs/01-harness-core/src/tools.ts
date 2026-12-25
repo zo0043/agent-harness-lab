@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import type { ToolSpec } from "./types.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url)); // src/ 目录（不是文件路径！）
-/** workspace 根：工具只允许碰这个目录（范围控制，见课程 harness 第七节） */
+/** workspace 根：工具只允许碰这个目录（路径范围边界） */
 export const WORKSPACE_ROOT = resolve(__dirname, "..", "workspace");
 
 export class ToolError extends Error {}

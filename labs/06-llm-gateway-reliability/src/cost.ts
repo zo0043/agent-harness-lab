@@ -1,6 +1,5 @@
 // ============================================================
-// 成本计数 —— API 与多模型路由 §S2
-//   usage token × 每 1k token 单价 → 每步成本 + 按模型归因
+// 成本计数 —— LLM 网关与多模型路由//   usage token × 每 1k token 单价 → 每步成本 + 按模型归因
 // ============================================================
 import type { CostReport, CostStep } from "./types.js";
 import { providerById } from "./providers.js";

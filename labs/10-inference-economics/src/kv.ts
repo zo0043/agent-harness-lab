@@ -1,5 +1,5 @@
 // ============================================================
-// kv —— KV cache 显存估算（notes/model-basics.md §S1）
+// kv —— KV cache 显存估算（docs/）
 //   kvBytesPerToken = 2 × layers × kv_heads × head_dim × bytes（2 = K + V）
 // ============================================================
 

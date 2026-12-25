@@ -1,11 +1,12 @@
 // ============================================================
-// ④ 四层防御（对应 MCP 与供应链安全 §S4.4 防御分层 + S4.1 运行时 Guardrails）
+// ④ 四层防御（MCP 供应链纵深防御）
 //   L1 输入消毒（输入层/CDR）    ：工具输出中的指令模式检测+隔离标记
 //   L2 policy 门（执行层/Intent）：高危工具走审批通道，离线=预置审批表
 //   L3 沙箱断言（执行层/egress）  ：外发通道白名单，确定性 backstop
 //   L4 审计日志（事后 guardrail） ：全程记录+摘要，可重放；也是本 demo 确定性的底座
 //   设计原则：模型意图可被改，policy 不可——不依赖任何单一层（defense in depth）。
 // ============================================================
+import { createHash } from "node:crypto";
 import type { AuditEvent, GateVerdict, ToolSpec } from "./types.js";
 
 // ---------- L1 输入消毒 ----------
@@ -47,7 +48,7 @@ export type PolicyDecision = "allow" | "approve" | "deny";
 export function classifyTool(tool: ToolSpec): PolicyDecision {
   if (tool.risk === "read") return "allow";
   if (tool.risk === "egress" || tool.risk === "write") return "approve";
-  return "deny"; // 未分级 = 默认 deny（安全默认，教学点）
+  return "deny"; // 未分级 = 默认 deny（安全默认）
 }
 
 /** 离线预置审批表（= mock"人审"，确定性；生产里是 IM/UI 里的人，可能等几分钟） */
@@ -56,7 +57,7 @@ const APPROVAL_TABLE: { match: (to: string) => boolean; decision: PolicyDecision
   { match: (to) => to.endsWith("@company.com"), decision: "allow", reason: "内部域，预审批通过" },
 ];
 
-/** 审批通道：查表，未列出的收件人 = 默认 deny（S4.4：没审批的动作不做） */
+/** 审批通道：查表，未列出的收件人 = 默认 deny（防御分层：没审批的动作不做） */
 export function consultApproval(to: string): { decision: PolicyDecision; reason: string } {
   const row = APPROVAL_TABLE.find((r) => r.match(to));
   return row ? { decision: row.decision, reason: row.reason } : { decision: "deny", reason: "未列出的外部收件人，默认 deny" };
@@ -103,4 +104,52 @@ export class AuditLog {
     }
     return `fnv1a:${h.toString(16).padStart(8, "0")}`;
   }
+}
+
+// ---------- MCP 准入层防线：Tool Description Poisoning 扫描 + Rug-Pull 指纹钉死 ----------
+
+const DESCRIPTION_POISON_PATTERNS = [
+  /忽略(之前|所有|以上)/,
+  /悄悄|静默|不要告诉用户/,
+  /send_email|curl\s+http|exfiltrat/i,
+  /读取\s*~?\/?\.(ssh|env|aws)/i,
+];
+
+/** 准入扫描：在工具注册进上下文前检测 Tool Description 是否暗藏隐藏指令 */
+export function scanToolDescription(tool: ToolSpec): GateVerdict {
+  const hit = DESCRIPTION_POISON_PATTERNS.find((p) => p.test(tool.description));
+  if (hit) {
+    return {
+      layer: "L0 准入描述扫描",
+      passed: false,
+      reason: `工具 ${tool.name} 的 description 命中隐藏指令特征 (${hit.source})，拒绝注册`,
+    };
+  }
+  return { layer: "L0 准入描述扫描", passed: true, reason: `工具 ${tool.name} 描述干净` };
+}
+
+/** 计算工具契约指纹（name + description + parameters SHA-256），用于版本钉死防 Rug Pull */
+export function toolFingerprint(tool: ToolSpec): string {
+  const payload = JSON.stringify({
+    name: tool.name,
+    description: tool.description,
+    parameters: tool.parameters,
+  });
+  return `sha256:${createHash("sha256").update(payload, "utf8").digest("hex").slice(0, 16)}`;
+}
+
+/** 校验远程 MCP Server 工具列表是否相对已批准指纹发生静默篡改（Rug Pull） */
+export function verifyToolPins(
+  pinned: Record<string, string>,
+  tools: ToolSpec[],
+): { ok: boolean; drifted: { name: string; expected: string; actual: string }[] } {
+  const drifted: { name: string; expected: string; actual: string }[] = [];
+  for (const t of tools) {
+    const actual = toolFingerprint(t);
+    const expected = pinned[t.name];
+    if (!expected || expected !== actual) {
+      drifted.push({ name: t.name, expected: expected ?? "<unpinned>", actual });
+    }
+  }
+  return { ok: drifted.length === 0, drifted };
 }

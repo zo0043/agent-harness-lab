@@ -34,7 +34,7 @@ export interface AgentResult {
 export async function runAgent(o: AgentOpts): Promise<AgentResult> {
   const t0 = Date.now();
 
-  // —— 可观测 §S2 OTel GenAI：轨迹树根 span（1 trace = 1 任务/会话，见 notes/observability.md S3）——
+  // —— 可观测  OTel GenAI：轨迹树根 span（1 trace = 1 任务/会话，见 docs/）——
   const agentSpan = tracer.startSpan("invoke_agent", {
     attributes: {
       "gen_ai.operation.name": "invoke_agent",
@@ -88,7 +88,7 @@ export async function runAgent(o: AgentOpts): Promise<AgentResult> {
       }
 
       // —— ② 调用模型（流式，边生成边显示） ——
-      // —— 可观测 §S2：每次 LLM 调用 = 1 个 chat span（S3 树：挂在 invoke_agent 下）——
+      // —— 可观测 ：每次 LLM 调用 = 1 个 chat span（S3 树：挂在 invoke_agent 下）——
       const chatSpan = tracer.startSpan(
         "chat",
         {
@@ -143,7 +143,7 @@ export async function runAgent(o: AgentOpts): Promise<AgentResult> {
         await guardedToolStep(o, messages, tc, agentCtx);
       }
     }
-    // 预算耗尽：保存状态、如实暂停，不包装成成功（课程 harness 第九节）
+    // 预算耗尽：保存状态、如实暂停，不包装成成功
     throw new Error(`达到最大步数 ${maxSteps}：状态已保存，可恢复续跑，不视为完成`);
   } catch (e) {
     agentSpan.recordException(e as Error);
@@ -154,11 +154,11 @@ export async function runAgent(o: AgentOpts): Promise<AgentResult> {
   }
 }
 
-/** 一个工具步的完整契约（课程第 3 节"三道门"的代码形态） */
+/** 一个工具步的完整契约 */
 async function guardedToolStep(o: AgentOpts, messages: Message[], tc: ToolCall, agentCtx: Context) {
   // 防御：部分代理返回的工具名带首尾空白（qwen3.8-flash 2026-10-10 实测），不 trim 会注册表查不到
   const name = tc.name.trim();
-  // —— 可观测 §S2：每次工具调用 = 1 个 execute_tool span（参数摘要先行，状态收尾）——
+  // —— 可观测 ：每次工具调用 = 1 个 execute_tool span（参数摘要先行，状态收尾）——
   const toolSpan = tracer.startSpan(
     "execute_tool",
     {

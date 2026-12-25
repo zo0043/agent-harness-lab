@@ -14,7 +14,7 @@ import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const IGNORE_DIRS = new Set([".git", "node_modules", ".state", ".claude-home", "out", "__pycache__"]);
+const IGNORE_DIRS = new Set([".git", "node_modules", ".state", ".claude-home", "out", "__pycache__", "corpus", "trajectories"]);
 
 const FORBIDDEN_FILENAMES = [
   /^\.env$/,
@@ -32,6 +32,7 @@ const FORBIDDEN_CONTENT_PATTERNS = [
   { name: "Private repository reference", re: /\b(?:dsh-plugins|dsh-urnet|dsh-invest|urnet-residential-pool|personal-workbench)\b/i },
   { name: "Internal legacy project name", re: /\bFinHot\b/ },
   { name: "Local host absolute path", re: /(?:\/Users\/[A-Za-z0-9._-]+|\/home\/[A-Za-z0-9._-]+)/ },
+  { name: "Legacy course/review jargon", re: /(?:§S\d+|U-23|U-24|R3-1|t9 评审|A⑤|Magic Context|handoff\.md|notes\/(?:rag|agent-harness|mcp|sandbox|durable-execution|long-term-memory|api-engineering|data-flywheel|model-basics|observability|knowledge-map|framework-ecosystem|evaluation)\.md)/ },
 ];
 
 const DANGEROUS_LIFECYCLE_HOOKS = new Set(["preinstall", "install", "postinstall", "prepare"]);

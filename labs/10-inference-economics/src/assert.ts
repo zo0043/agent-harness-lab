@@ -1,5 +1,5 @@
 // ============================================================
-// 断言式自测 —— model-basics §S1/S4/S8
+// 断言式自测 —— 推理经济学与容量核算
 //   四模块各一可证伪用例（期望值 = 预置常量手算后写死，量级参考口径）
 // ============================================================
 import { kvBytesPerToken, kvTotalBytes } from './kv.js';
@@ -22,7 +22,7 @@ const close = (a: number, b: number, eps = 1e-6) => Math.abs(a - b) < eps;
 export const PARAMS = {
   layers: 32, kvHeads: 8, headDim: 128, bytes: 2, // → 131072 B/token ≈ 0.13MB
   seqLen: 8192, concurrency: 8,                    // KV 显存用真 8K = 8192 token
-  promptTokens: 8000,                               // S8 走查的「8K prompt」量级取 8000 token（§S8 用 8000/吞吐 算 prefill）
+  promptTokens: 8000,                               // S8 走查的「8K prompt」量级取 8000 token（ 用 8000/吞吐 算 prefill）
   prefillThroughput: 8000,                          // 量级：8000 tok/s → 8000 token prefill = 1.0s
   tQueue: 2.2, tNet: 0,                             // TTFT 3.2s 里 t_queue ≈ 2.2s
   weightBytes: 14e9,                                // Mistral-7B FP16 权重 ≈ 14 GB

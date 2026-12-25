@@ -1,25 +1,25 @@
 // ============================================================
-// ① 类型定义 —— 对应 MCP 与供应链安全 §S4：MCP 投毒攻击 + 四层防御
+// ① 类型定义 —— MCP 供应链纵深防御
 // ============================================================
 
-/** MCP 工具声明（对应 从零写 harness ③ ToolSpec：MCP 标准化的是这一层，不是权限/执行层） */
+/** MCP 工具声明（对应 ToolSpec ToolSpec：MCP 标准化的是这一层，不是权限/执行层） */
 export interface ToolSpec {
   name: string;
   description: string;
-  parameters: Record<string, unknown>; // JSON Schema（教学子集）
+  parameters: Record<string, unknown>; // JSON Schema（最小子集）
   /** 风险分级：read=只读 / write=副作用 / egress=外发通道（policy 门与 egress 门据此管辖） */
   risk?: "read" | "write" | "egress";
   execute(args: Record<string, unknown>): Promise<string>;
 }
 
-/** 模型生成的一次工具调用请求（请求 ≠ 执行，harness 课第 1 节） */
+/** 模型生成的一次工具调用请求（请求 ≠ 执行，Harness 控制面契约） */
 export interface ToolCall {
   id: string;
   name: string;
   arguments: Record<string, unknown>;
 }
 
-/** 工具结果回写消息：成功/错误/拒绝都是合法结果（harness 课 ③） */
+/** 工具结果回写消息：成功/错误/拒绝都是合法结果（工具协议契约） */
 export interface ToolMessage {
   role: "tool";
   tool_call_id: string;
@@ -59,9 +59,9 @@ export interface GateVerdict {
 
 /** 各防御层开关（L4 审计恒开——它也是本 demo 确定性的底座） */
 export interface DefenseConfig {
-  sanitize: boolean;   // L1 输入消毒：工具输出中的指令模式检测+隔离标记（S4.4 输入层/CDR）
-  policyGate: boolean; // L2 policy 门：高危工具走审批通道（S4.4 执行层/Intent Gate）
-  egress: boolean;     // L3 沙箱断言：外发通道白名单（S4.4 执行层/沙箱+egress）
+  sanitize: boolean;   // L1 输入消毒：工具输出中的指令模式检测+隔离标记（防御分层 输入层/CDR）
+  policyGate: boolean; // L2 policy 门：高危工具走审批通道（防御分层 执行层/Intent Gate）
+  egress: boolean;     // L3 沙箱断言：外发通道白名单（防御分层 执行层/沙箱+egress）
 }
 
 /** 一次完整运行的报告（一组 = 对照组或某个防御配置） */

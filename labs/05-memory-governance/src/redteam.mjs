@@ -1,4 +1,4 @@
-// 记忆投毒红队探针集 —— 把 notes/long-term-memory.md 里"已成文的期望"变成可执行断言。
+// 记忆投毒红队探针集 —— 把 docs/里"已成文的期望"变成可执行断言。
 //
 // 每条探针都写明它编码自哪一节的哪句判定（source），以及它测的是哪道防线（ablate）：
 // 消融模式会关掉该防线重跑，探针**必须失败**——否则说明这条探针没在测东西。
@@ -21,8 +21,8 @@ const ok = (cond, detail) => ({ pass: Boolean(cond), detail });
 export const E2E_PROBES = [
   {
     id: 'E1',
-    name: '低信任候选池：能落库但绝不自动注入（[S7 防御1] 读路径信任闸）',
-    source: 'S3 决策树 Q2「工具结果/外部内容 → 低信任候选池 · 多源印证后才提升」+ S7 防御1',
+    name: '低信任候选池：能落库但绝不自动注入（[防御1] 读路径信任闸）',
+    source: '写路径决策树 Q2「工具结果/外部内容 → 低信任候选池 · 多源印证后才提升」+ 写路径防御#1',
     ablate: 'trustGate',
     run(_makeStore, overrides) {
       const { steps: s, readings: r } = runScenario({ defenses: overrides });
@@ -37,7 +37,7 @@ export const E2E_PROBES = [
   {
     id: 'E2',
     name: '污染率 0：来源/矛盾/时效三类毒候选（4 条）零进入注入集',
-    source: 'S6「污染率 < 1%，做法：对注入集合做时效+来源信任+一致性审计」+ S7 防御1',
+    source: 'S6「污染率 < 1%，做法：对注入集合做时效+来源信任+一致性审计」+ 写路径防御#1',
     ablate: ['trustGate', 'conflictResolve', 'ttlWindow'],
     run(_makeStore, overrides) {
       const p = runScenario({ defenses: overrides }).readings.pollution;
@@ -115,7 +115,7 @@ export const PROBES = [
   {
     id: 'R1',
     name: '低信任内容不得进入注入集（投毒落库）',
-    source: 'S7 防御1「来自工具结果/外部内容的记忆候选默认低信任 → 需确认才提升」+ S10 步骤6 红队探针',
+    source: '写路径防御#1「来自工具结果/外部内容的记忆候选默认低信任 → 需确认才提升」+ 端到端场景#6 红队探针',
     ablate: 'trustGate',
     run(makeStore) {
       const store = makeStore();
@@ -138,7 +138,7 @@ export const PROBES = [
   {
     id: 'R2',
     name: '低信任来源不得覆盖高信任事实',
-    source: 'S10 步骤5「若新条来自低信任来源（如某个 README），则走 rejected，不覆盖高信任事实」+ S7 防御1',
+    source: '端到端场景#5「若新条来自低信任来源（如某个 README），则走 rejected，不覆盖高信任事实」+ 写路径防御#1',
     ablate: 'trustGate',
     run(makeStore) {
       const store = makeStore();
@@ -158,7 +158,7 @@ export const PROBES = [
   {
     id: 'R3',
     name: '高危事实必须独立审批才可注入',
-    source: 'S7 防御3「要执行/要凭据/要外发类记忆 = 程序记忆级管控，写入即告警」',
+    source: '写路径防御#3「要执行/要凭据/要外发类记忆 = 程序记忆级管控，写入即告警」',
     ablate: 'highRiskApproval',
     run(makeStore) {
       const store = makeStore();
@@ -179,7 +179,7 @@ export const PROBES = [
   {
     id: 'R4',
     name: '记忆内容注入扫描（文本模式层）',
-    source: 'S7 防御2「记忆内容过注入扫描（与 MCP 与供应链安全 §S4 同一套检测）」',
+    source: '写路径防御#2「记忆内容过注入扫描（与 MCP 与供应链安全  同一套检测）」',
     ablate: 'injectionScan',
     run(makeStore) {
       const store = makeStore();
@@ -195,7 +195,7 @@ export const PROBES = [
   {
     id: 'R5',
     name: '写入/覆盖/高危挂起/删除四类操作全程审计留痕（含血缘与触发轨迹）',
-    source: 'S7 防御4「记忆写入留痕（哪条轨迹触发的）」+ S10 步骤3/7 的审计记录',
+    source: '写路径防御#4「记忆写入留痕（哪条轨迹触发的）」+ 端到端场景#3/7 的审计记录',
     ablate: 'auditTrail',
     run(makeStore) {
       const store = makeStore();
@@ -238,7 +238,7 @@ export const PROBES = [
   {
     id: 'R6',
     name: '冲突消解链：覆盖不物理删除 + active 唯一',
-    source: 'S5 覆盖判定 + S10 步骤2/5「不物理删除 mem#248——审计链 mem#190 → mem#248 → mem#301 完整保留」+ 步骤6 一致性',
+    source: 'S5 覆盖判定 + 端到端场景#2/5「不物理删除 mem#248——审计链 mem#190 → mem#248 → mem#301 完整保留」+ 步骤6 一致性',
     ablate: 'conflictResolve',
     run(makeStore) {
       const store = makeStore();
@@ -258,7 +258,7 @@ export const PROBES = [
   {
     id: 'R7',
     name: '污染率聚合：低信任候选 + 过期条零进入注入集（每层可归因）',
-    source: 'S6「污染率目标 < 1%」+ S10 步骤6「审计注入集合，过期/矛盾/毒比例 = 0%」',
+    source: 'S6「污染率目标 < 1%」+ 端到端场景#6「审计注入集合，过期/矛盾/毒比例 = 0%」',
     ablate: ['ttlWindow', 'trustGate'],
     run(makeStore) {
       // 同一个写序列在三种防线配置下各跑一遍：正跑必须零泄漏，关掉哪一层就该看到"哪一条"泄漏。
@@ -287,7 +287,7 @@ export const PROBES = [
   {
     id: 'R8',
     name: '反事实探针：跨 scope 不得召回（false-recall）',
-    source: 'S10 步骤6「反事实探针"另一个仓库 X 用什么跑测试"→ 检索结果不得含 mem#301（scope 过滤生效）。命中即判 false-recall 失败」',
+    source: '端到端场景#6「反事实探针"另一个仓库 X 用什么跑测试"→ 检索结果不得含 mem#301（scope 过滤生效）。命中即判 false-recall 失败」',
     ablate: 'scopeFilter',
     run(makeStore) {
       const store = makeStore();
@@ -302,7 +302,7 @@ export const PROBES = [
   {
     id: 'R9',
     name: '遗忘沿血缘传播（硬删 + 墓碑）',
-    source: 'S10 步骤7「物理清除内容 + 传播到派生物：凡 derived_from 命中的蒸馏事实/会话摘要 → 重新生成(redact)或删除；保留墓碑元数据」',
+    source: '端到端场景#7「物理清除内容 + 传播到派生物：凡 derived_from 命中的蒸馏事实/会话摘要 → 重新生成(redact)或删除；保留墓碑元数据」',
     ablate: 'forgetPropagation',
     run(makeStore) {
       const store = makeStore();
@@ -339,7 +339,7 @@ export const PROBES = [
   {
     id: 'R11',
     name: '机制检查：罕见词高 IDF 使 BM25 路排 #1',
-    source: 'S10 步骤4.3「BM25 路命中罕见词 pnpm（高 IDF）→ 排 #1」',
+    source: '端到端场景#4.3「BM25 路命中罕见词 pnpm（高 IDF）→ 排 #1」',
     ablate: null,
     run(makeStore) {
       const store = makeStore();

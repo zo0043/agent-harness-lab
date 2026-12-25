@@ -1,5 +1,5 @@
 // ============================================================
-// cost —— 成本拆分（notes/model-basics.md §S4.1）
+// cost —— 成本拆分（docs/）
 //   stepCost = input_t × p_in + output_t × p_out（输出常是输入 3-5×）
 //   taskCost = Σ 单步 × 步数（步数是唯一能乘数放大的项）
 //   caching 折扣只打 prefill 命中段（decode 原价）

@@ -40,7 +40,7 @@ async function ask(query: string): Promise<void> {
     chunks.length,
   );
 
-  // recall 侧取 RECALL_K → rerank 插槽（本课直通）→ precision 侧取 GENERATE_K
+  // recall 侧取 RECALL_K → rerank 插槽（默认直通）→ precision 侧取 GENERATE_K
   const recalled = reranker.rerank(query, fused.slice(0, RECALL_K).map((f) => f.chunk));
   const top = recalled.slice(0, GENERATE_K);
 

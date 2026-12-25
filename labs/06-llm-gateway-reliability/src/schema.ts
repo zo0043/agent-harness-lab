@@ -1,7 +1,6 @@
 // ============================================================
-// 结构化输出两道门 —— API 与多模型路由 §S2
-//   照搬 harness-demo/src/tools.ts validateArgs 的教学三层（required + type + enum）
-//   教学点：「schema 合法 ≠ 语义正确」——类型校验过不代表业务上对
+// 结构化输出两道门 —— LLM 网关与多模型路由//   照搬 harness-demo/src/tools.ts validateArgs 的教学三层（required + type + enum）
+//   设计要点：「schema 合法 ≠ 语义正确」——类型校验过不代表业务上对
 // ============================================================
 
 /** get_weather 工具的参数 schema（city 只约束「字符串」，不设 enum——把语义留给第二道门） */

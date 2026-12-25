@@ -1,5 +1,7 @@
 # agent-harness-lab
 
+**English** | [简体中文](README.zh-CN.md)
+
 [![CI](https://github.com/zo0043/agent-harness-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/zo0043/agent-harness-lab/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Offline Verified](https://img.shields.io/badge/Offline%20Suite-11%2F11%20Labs%20Zero--Key-brightgreen.svg)](#one-command-offline-verification)
@@ -51,10 +53,10 @@ Every metric below is produced deterministically offline (zero API keys, zero ex
 | Lab | Production Pain Point | Failure Baseline (Control) | Engineering Solution | Real Verified Result | One-Line Command |
 |---|---|---|---|---|---|
 | [`00-whiteboard-loop`](labs/00-whiteboard-loop/) | Opaque frameworks hide basic control-plane bugs | Unguarded `while` loop leaks paths & replays crashes blindly | Pure Python stdlib loop: default-deny gate, `scoped()` path check, `intent→exec` rebuild | **`6/6`** assertions green (ephemeral mock HTTP) | `npm run lab:00` |
-| [`01-harness-core`](labs/01-harness-core/) | Fragmented SSE tool calls, context rot, blind black-box traces | Broken JSON parses, unbounded context blowup, unverified spans | From-scratch TS Harness: slot SSE reassembly, head/tail compaction, OTel GenAI tree | Compaction **`4/4`**; OTel **`15 spans / 1 trace`** (`ok=7, denied=1, error=0`) | `npm run lab:01` |
-| [`02-durable-execution`](labs/02-durable-execution/) | `OOM`/`SIGKILL` mid-step duplicates or drops external side effects | Blind replay at Crash Point C sends duplicate messages (`count = 2 ❌`) | `intent→exec` sync journal, checksummed atomic checkpoints, `unknown→confirm` reconciliation | **`3×3` real `SIGKILL`** runs; side effects strictly **`=== 1`**; byte-identical `sha256` | `npm run lab:02` |
+| [`01-harness-core`](labs/01-harness-core/) | Fragmented SSE tool calls, context rot, blind black-box traces | Broken JSON parses, unbounded context blowup, unverified spans | From-scratch TS Harness: slot SSE reassembly, crash recovery, compaction, OTel GenAI tree | Core **`5/5`**; Compaction **`4/4`**; OTel **`15 spans / 1 trace`** (`ok=7, denied=1`) | `npm run lab:01` |
+| [`02-durable-execution`](labs/02-durable-execution/) | `OOM`/`SIGKILL` mid-step duplicates or drops external side effects | Blind replay at Crash Point C sends duplicate messages (`count = 2 ❌`) | `intent→exec` sync journal, checksummed atomic checkpoints, `unknown→confirm` reconciliation | **`3×3` real `SIGKILL`** + **poisoned checkpoint**; side effects **`=== 1`**; `sha256` match | `npm run lab:02` |
 | [`03-permission-vs-sandbox`](labs/03-permission-vs-sandbox/) | Authorized tools run in wrong directory & overwrite prod containers | Permission-gate-only allows `docker_compose_up` → prod container overwritten ❌ | 4-channel policy (`deny > approve > sandbox > allow`) + path/env/egress/namespace isolation | **`9`** policy rules + **`3`** boundaries + A/B replay (**`3×`** byte-identical) | `npm run lab:03` |
-| [`04-mcp-supply-chain`](labs/04-mcp-supply-chain/) | Untrusted MCP tool output hijacks high-privilege `send_email` | No defense & **L1-only** both exfiltrate `revenue=125M` to attacker ❌ | 4-layer defense (sanitizer / policy gate / egress allowlist / FNV-1a audit) + ablation | Control leaked ❌ → 4-layer blocked ✅; **L1/L2/L3 ablation** + replay verified | `npm run lab:04` |
+| [`04-mcp-supply-chain`](labs/04-mcp-supply-chain/) | Untrusted MCP tool outputs, poisoned descriptions, silent V2 rug pulls | No defense & **L1-only** both exfiltrate `revenue=125M` to attacker ❌ | L0 description scan + SHA-256 rug-pull pinning + L1–L4 runtime defense ablation | **3 MCP attack vectors blocked**; L1/L2/L3 single-layer ablation + replay verified | `npm run lab:04` |
 | [`05-memory-governance`](labs/05-memory-governance/) | Prompt injection persists across sessions; deleted facts linger in summaries | Untrusted writes auto-inject; `forget()` leaves derived summaries active ❌ | 7 write controls + `derived_from` lineage redaction + BM25 ∥ trigram RRF + JSONL | **`16/16`** red-team probes; **`18/18`** ablation layers load-bearing; **`4/4`** 3-process persist | `npm run lab:05` |
 | [`06-llm-gateway-reliability`](labs/06-llm-gateway-reliability/) | Naive `fetch()` retries `400`s, breaks prefix cache, hides cost | Retrying contract `400` wastes budget; dynamic prefix drops cache hit to `0%` | 6-module gateway: SSE faults, schema≠semantic, prefix cache, retry/fallback, cost ledger | **`15/15`** assertions + `400` no-retry fallback incident + **`2×`** byte-identical `sha256` | `npm run lab:06` |
 | [`07-rag-eval-pipeline`](labs/07-rag-eval-pipeline/) | Uniform cosine buries rare terms; brittle ID pointers drift silently | Line-number gold pointers silently score `0.00`; lexical misses paraphrases | BM25 `explain()` ∥ 768-dim hash RRF + frozen 72-chunk corpus + text anchors + abstention | `rec@3/5/10 = 0.38 / 0.50 / 0.69` (**`PASS 4/8`**); **`16/16`** anchors; **`4/4`** refusal/citation | `npm run lab:07` |
@@ -120,6 +122,8 @@ Summary: 11/11 labs passed in 7.52s ✅
 
 ---
 
-## License
+## Security, Contributing & License
 
-[MIT](LICENSE)
+- Security policy & supply-chain controls: [`SECURITY.md`](SECURITY.md)
+- New lab engineering contract: [`CONTRIBUTING.md`](CONTRIBUTING.md)
+- License: [MIT](LICENSE)

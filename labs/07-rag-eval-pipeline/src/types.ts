@@ -18,7 +18,7 @@ export interface Chunk {
 /**
  * Embedder：向量路唯一的可插拔接口（T1：同一模型产出的所有向量活在同一个 d 维空间）。
  *
- * 本课程的实现是 hash 版（全离线、确定性、可复现）；
+ * 本实验实现是 hash 版（全离线、确定性、可复现）；
  * 换成真语义模型 = 再实现一个这个接口（~10 行），pipeline 其他部分一行不改。
  */
 export interface Embedder {

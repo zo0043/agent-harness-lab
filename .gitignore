@@ -33,6 +33,7 @@ labs/08-sdk-internals-bench/.compare-trace.json
 labs/08-sdk-internals-bench/.assert-watcher*
 check.log
 **/check.log
+benchmark-report.json
 
 # OS / IDE noise
 .DS_Store

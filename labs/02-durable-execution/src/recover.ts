@@ -1,7 +1,7 @@
 // ============================================================
 // 恢复器：rebuild → 逐步判 replay / skip / unknown→confirm
 //   rebuild = 读 checkpoint（校验和，毒快照退回全量重放）+ 重放 checkpoint 之后的 journal
-//   判定表（S8.2，本文件是实现）：
+//   判定表（恢复判定表，本文件是实现）：
 //     exec 在（快照或 journal）        → skip        读历史结果，不重做
 //     intent 在、exec 缺 · 只读        → replay       免费重放（确定性）
 //     intent 在、exec 缺 · 幂等写      → replay       幂等键兜底，外部状态收敛
@@ -115,6 +115,7 @@ export function runRecovery(plan: StepSpec[], store: Store, ext: ExternalWorld, 
     log(`    step${d.step.step} ${d.step.name} [${d.step.kind}] → ${label}：${d.detail}${hasIntent ? "" : "（补记 intent）"}；exec(seq=${seq}) ${res.result}`);
   }
 
+  const confirmedSkipped = view.decisions.filter((d) => d.disposition === "unknown-confirm-skip").length;
   const idemStep = plan.find((p) => p.kind === "idempotent");
   return {
     taskId,
@@ -123,6 +124,6 @@ export function runRecovery(plan: StepSpec[], store: Store, ext: ExternalWorld, 
     steps,
     sideEffects: { messageDeliveries: ext.msg.deliveries() },
     idempotentWrite: { key: idemStep?.idemKey ?? "", value: idemStep ? (ext.db.get(idemStep.idemKey) ?? "<none>") : "<none>" },
-    completedSteps: view.done.size + executed,
+    completedSteps: view.done.size + executed + confirmedSkipped,
   };
 }

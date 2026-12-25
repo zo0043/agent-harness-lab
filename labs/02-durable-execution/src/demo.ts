@@ -1,12 +1,12 @@
 // ============================================================
-// demo 入口 —— durable execution §S7
+// demo 入口 —— durable execution 
 //   npm run demo    验收矩阵 = 3 种崩溃点 × 各跑 3 次
 //                   每次：清 .state → 崩溃运行（子进程 SIGKILL 真实自杀）→ resume 运行
 //                   断言：副作用计数恒=1、恢复报告跨次逐字节一致、处置符合预期表
 //   全离线确定性：mock 外部服务 + 逻辑时钟（步序号），不调模型、不联网、不用墙钟
 // ============================================================
 import { spawnSync } from "node:child_process";
-import { rmSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { ExternalWorld } from "./external.js";
 import { CRASH_SPECS, crashSpec, makePlan, TASK_ID } from "./plan.js";
 import { DISPOSITION_LABEL } from "./recover.js";
@@ -73,7 +73,7 @@ function main(): void {
   log("\n二、三种崩溃注入点（子进程 process.kill(process.pid,'SIGKILL') 真实自杀，再重启恢复）");
   for (const c of CRASH_SPECS) log(`  ${c.id} ${c.where.padEnd(30)} → send 步预期处置：${c.expectText}`);
 
-  log("\n三、处置规则自检（合成 journal 状态 → 判定表，覆盖 S3 决策树全分支）");
+  log("\n三、处置规则自检（合成 journal 状态 → 判定表，覆盖 写路径决策树全分支）");
   const rows = decisionTable(STATE_DIR);
   for (const l of selfCheckTableLines(rows)) log(l);
 
@@ -121,12 +121,50 @@ function main(): void {
     summary.push(`${cp}: 计数恒=1 ${countOk ? "✅" : "❌"} / 处置=${spec.expect} ${dispOk ? "✅" : "❌"} / 报告一致 ${same ? "✅" : "❌"}`);
   }
 
+  // 五、毒快照（Poisoned Checkpoint）故障注入验证：篡改/截断 checkpoint.json → 校验失败自动退回全量 Journal 重放且副作用恒 = 1
+  log("\n五、毒快照故障注入（篡改 checkpoint.json 校验和 → 必须检出并退回全量 Journal 重放）");
+  let poisonOk = true;
+  if (!onlyCrash) {
+    resetState();
+    const pCrash = runWorker("crash", "B");
+    const ckPath = `${STATE_DIR}/checkpoint.json`;
+    const rawCk = readFileSync(ckPath, "utf8");
+    // Tamper payload without updating checksum -> must fail SHA-256 verification
+    writeFileSync(ckPath, rawCk.replace("batch=1645", "batch=9999"), "utf8");
+    const pResume = runWorker("resume", "B");
+    const pReport = parseReport(pResume.out);
+    const pDeliveries = deliveries();
+    const tamperedCaught =
+      (pCrash.died === "signal=SIGKILL" || pCrash.died === "exit=137") &&
+      pReport.resumedFrom.checkpointValid === false &&
+      pReport.completedSteps === 4 &&
+      pDeliveries === 1;
+    log(`  [毒快照-篡改校验和] checkpointValid=${String(pReport.resumedFrom.checkpointValid)} | completed=${pReport.completedSteps}/4 | 副作用=${pDeliveries} ${tamperedCaught ? "✅" : "❌"}`);
+
+    // Truncated half-written checkpoint JSON -> must fall back cleanly
+    resetState();
+    runWorker("crash", "C");
+    writeFileSync(ckPath, '{"version":1,"seq":5,"do', "utf8");
+    const tResume = runWorker("resume", "C");
+    const tReport = parseReport(tResume.out);
+    const tDeliveries = deliveries();
+    const truncatedCaught =
+      tReport.resumedFrom.checkpointValid === false &&
+      tReport.completedSteps === 4 &&
+      tDeliveries === 1;
+    log(`  [毒快照-半截JSON]   checkpointValid=${String(tReport.resumedFrom.checkpointValid)} | completed=${tReport.completedSteps}/4 | 副作用=${tDeliveries} ${truncatedCaught ? "✅" : "❌"}`);
+
+    poisonOk = tamperedCaught && truncatedCaught;
+    allOk = allOk && poisonOk;
+  }
+
   log("\n══════════════════════════════════");
   log("[总结]");
   for (const s of summary) log(`  - 崩溃点 ${s}`);
+  if (!onlyCrash) log(`  - 毒快照降级验证（篡改校验和 + 截断 JSON）：${poisonOk ? "✅ 全部安全退回全量 Journal 重放且副作用恒=1" : "❌ 失败"}`);
   log("  - 副作用计数 = mock 消息队列账本行数（at-least-once 投递的真实副作用；幂等写不计入，因为重复写外部状态收敛）");
   log("  - 恢复报告 = 每步处置 + 副作用计数；sha256 对比证明「同崩溃点各次恢复行为逐字节一致」");
-  log(allOk ? `✅ durable 验收通过：${points.length} 崩溃点 × 各 ${runs} 次，副作用计数恒=1` : "❌ 存在未通过的验收项");
+  log(allOk ? `✅ durable 验收通过：${points.length} 崩溃点 × 各 ${runs} 次 + 毒快照故障注入，副作用计数恒=1` : "❌ 存在未通过的验收项");
   if (!allOk) process.exit(1);
 }
 

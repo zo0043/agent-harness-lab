@@ -1,6 +1,6 @@
 // ============================================================
 // otel-mock.ts — `npm run demo:otel:mock`
-//   U-23 收口入口 A：用**本地 mock 模型**离线跑出确定性 span 树并打印（不依赖活端点/无 key）。
+//   离线契约验证：用**本地 mock 模型**离线跑出确定性 span 树并打印（不依赖活端点/无 key）。
 //   同时把快照写进 workspace/out/otel-spans.md（生成器产出，禁止手写）。
 //
 //   入口顺序有讲究：先设 env 再 dynamic import——src/llm.ts:22-24 在模块求值时固化 BASE/KEY。

@@ -12,7 +12,7 @@ try {
   console.error("\n[异常]", e instanceof Error ? e.message : e);
   addFailure();
 }
-// U-24 口径：断言数由 ok() 实际计数（capabilities.ts 当前共 10 处 ok 调用），
+// Live 套件契约：断言数由 ok() 实际计数（capabilities.ts 当前共 10 处 ok 调用），
 // 末尾这行是「1 个总体判定」，不是第 N+1 个断言 → 输出「N 断言 + 1 总体判定」。
 const failed = failureCount();
 const total = assertionTotal();

@@ -6,7 +6,7 @@ import type { Message } from "./types.js";
 
 /**
  * 估算：不做精确 tokenization——总字符数/3.5 足够（英文 ~4 字符/token，中文 ~1.5-2）。
- * 教学点：预算检查用估算即可；精确计数只在计费/归因时需要。
+ * 设计要点：预算检查用估算即可；精确计数只在计费/归因时需要。
  */
 export function estimateTokens(messages: unknown[]): number {
   return Math.ceil(JSON.stringify(messages).length / 3.5);
@@ -15,7 +15,7 @@ export function estimateTokens(messages: unknown[]): number {
 /**
  * 压缩策略（教学版）：保 head（system + 首个 user）+ 尾 keepTail 条，
  * 中间段用 LLM 摘要替换。生产变体很多（pi：摘要替代旧消息、原始条目保留）。
- * 注意：压缩改变的是"送模型的视图"，日志永远保留全量（日志≠上下文，课程 ⑧ 节）。
+ * 注意：压缩改变的是"送模型的视图"，日志永远保留全量（日志 ≠ 上下文）。
  */
 export async function compactIfNeeded(
   messages: Message[],

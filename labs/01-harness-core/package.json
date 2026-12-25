@@ -5,7 +5,8 @@
   "type": "module",
   "description": "From-scratch TypeScript Agent Harness: SSE tool-call stream reassembly, JSON schema validation, default-deny permission gate, JSONL crash recovery, head-tail context compaction, and OTel GenAI tracing.",
   "scripts": {
-    "verify": "tsx src/test-compact.ts && tsx src/otel-assert.ts",
+    "verify": "tsx src/test-core.ts && tsx src/test-compact.ts && tsx src/otel-assert.ts",
+    "test:core": "tsx src/test-core.ts",
     "test:compact": "tsx src/test-compact.ts",
     "test:otel": "tsx src/otel-assert.ts",
     "typecheck": "tsc --noEmit",

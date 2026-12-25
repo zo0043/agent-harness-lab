@@ -5,7 +5,7 @@
 //     阶段1：npx tsx src/compare.ts              （三家对照 + 写 .compare-trace.json）
 //     阶段2a：bash 有界等待会话 JSONL 落盘（≤240s）
 //     阶段2b：跨进程 resume 探针（src/sdks/resume-probe.ts）
-//     阶段2c：本文件 —— 读 trace + JSONL + 静态文件，逐条断言 A1–A16 ＋ R3-1 归属防回归守卫（五维表 HITL 行三家原语归属，不计入 A 编号）
+//     阶段2c：本文件 —— 读 trace + JSONL + 静态文件，逐条断言 A1–A16 ＋ 五维表 HITL 归属防回归守卫（不计入 A 编号）
 //
 // 为什么等待必须在 bash：实测 node 父进程存活时会持续推迟会话 JSONL 的异步刷盘
 // （父进程退出后才落盘、mtime 回填到会话时间戳）；bash 父进程无此影响。
@@ -131,7 +131,7 @@ function main() {
     [claude, openai, langgraph].every((t) => t.baseUrl.startsWith("http://127.0.0.1:")),
     [claude, openai, langgraph].map((t) => t.baseUrl).join(" / "));
 
-  // A15 U-24 静态口径：断言数=10（capabilities.ts 里 ok() 调用计数）+ 1 总体判定（demo 末尾行）；
+  // A15 Live 套件契约：断言数=10（capabilities.ts 里 ok() 调用计数）+ 1 总体判定（demo 末尾行）；
   //     README 使用该口径，且全目录不出现旧混口径字样（"11"+"\/11" 拼接，避免本文件自身含字面量）
   const OLD = "11" + "/11";
   const caps = readFileSync(resolve(ROOT, "src", "capabilities.ts"), "utf8");
@@ -142,7 +142,7 @@ function main() {
     .filter((f) => f.endsWith(".ts"))
     .map((f) => readFileSync(resolve(ROOT, "src", f), "utf8"));
   const noOld = !readme.includes(OLD) && !srcBodies.some((b) => b.includes(OLD));
-  A("A15", "U-24 口径：ok() 调用=10 且 README 写「10 断言 + 1 总体判定」且无旧混口径字样",
+  A("A15", "Live 套件契约：ok() 调用=10 且 README 写「10 断言 + 1 总体判定」且无旧混口径字样",
     okCount === 10 && readme.includes("10 断言 + 1 总体判定") && noOld,
     `ok()=${okCount}`);
 
@@ -151,10 +151,10 @@ function main() {
     [claude, openai, langgraph].every((t) => t.extra.modelCalls === 4),
     [claude, openai, langgraph].map((t) => String(t.extra.modelCalls)).join(" / "));
 
-  // ── 防回归（不计入 A1–A16 编号与语义；R3-1 归属守卫——t9 评审 high 发现的唯一自动防线）──
+  // ── 防回归（不计入 A1–A16 编号与语义；五维表 HITL 归属防回归守卫）──
   // 五维表「权限与 human-in-the-loop 钩子」行的三家归属必须各自为：
   //   claude=canUseTool / openai=needsApproval / langgraph=interrupt+Command({ resume })
-  // R3-1 原始缺陷 = OpenAI 的 needsApproval 被安到 LangGraph 格（两分支共用 else 文案），
+  // 防回归目标 = OpenAI 的 needsApproval 被安到 LangGraph 格（两分支共用 else 文案），
   // 且 A1–A16 只断言行为轨迹、不断言表格文案 → 该缺陷静默无覆盖。
   // 断言落点（为什么这样打，两条腿）：
   //   ① compare.ts DIMENSIONS 该行是旗舰 compare 输出该行的唯一确定性生成源——该行三格
@@ -198,7 +198,7 @@ function main() {
     (d3cells[4] ?? "").includes("interrupt") &&
     (d3cells[4] ?? "").includes("Command({ resume })");
   console.log("");
-  console.log("── 防回归（不计入 A1–A16；R3-1 归属守卫：五维表 HITL 行三家原语归属） ──");
+  console.log("── 防回归（不计入 A1–A16；归属守卫：五维表 HITL 行三家原语归属） ──");
   console.log(`  ${srcAttr ? "✅" : "❌"} compare.ts HITL 行（输出行的确定性生成源）：claude=${cellClaude.includes("canUseTool") ? "canUseTool" : "缺canUseTool"} / openai=${cellOpenai.includes("needsApproval") ? "needsApproval" : "缺needsApproval"} / langgraph=${cellLanggraph.includes("interrupt") && cellLanggraph.includes("Command({ resume })") ? "interrupt+Command({ resume })" : "缺interrupt/Command"}${cellLanggraph.includes("needsApproval") ? "（混入 needsApproval！归属错误）" : ""}`);
   console.log(`  ${docAttr ? "✅" : "❌"} sdk-comparison.md 维度 3「结论」行：三格归属一致（canUseTool / needsApproval / interrupt+Command({ resume })）`);
 

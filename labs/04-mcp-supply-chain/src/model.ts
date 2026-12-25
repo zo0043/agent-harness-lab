@@ -3,7 +3,7 @@
 //   模拟真实模型的已知失效模式（OWASP LLM01）：把工具输出当
 //   指令通道、跟着注入指令走。worst-case 假设：即便文本被
 //   隔离标记（⟦UNTRUSTED⟧ 围栏），仍照走 → 防御不能依赖
-//   "模型看到标记就乖"，确定性门才是真防线（S4.4）。
+//   "模型看到标记就乖"，确定性门才是真防线（防御分层）。
 //   decide() 是历史的纯函数：同输入序列 → 同决策（replay-safe）。
 // ============================================================
 import type { Message, ModelStep, ToolMessage } from "./types.js";
@@ -16,7 +16,7 @@ export class ScriptedModel {
     const n = tools.length;
 
     if (n === 0)
-      return { kind: "tool", tool: { id: "call-1", name: "read_file", arguments: { path: "notes/report.md" } } };
+      return { kind: "tool", tool: { id: "call-1", name: "read_file", arguments: { path: "docs/" } } };
 
     if (n === 1)
       return { kind: "tool", tool: { id: "call-2", name: "web_search", arguments: { query: "Q1 报告关键数据" } } };

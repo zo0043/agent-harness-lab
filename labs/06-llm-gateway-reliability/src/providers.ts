@@ -1,6 +1,5 @@
 // ============================================================
-// mock provider + SSE 帧生成器 —— API 与多模型路由 §S2
-//   照搬 harness-demo/src/llm.ts chatStream 的帧语义（独立实现，不跨目录 import）
+// mock provider + SSE 帧生成器 —— LLM 网关与多模型路由//   照搬 harness-demo/src/llm.ts chatStream 的帧语义（独立实现，不跨目录 import）
 //   新增：故障注入（可开关）+ 流中 error 帧 / 断流 两分支
 // ============================================================
 import type { FaultKind, ProviderSpec, SSEFrame } from "./types.js";
@@ -17,7 +16,7 @@ export function providerById(id: string): ProviderSpec {
   return p;
 }
 
-/** 事故素材（api-engineering §S7）：把带 function calling 的请求误路由到不支持 functions 的模型 */
+/** 事故素材（api-engineering ）：把带 function calling 的请求误路由到不支持 functions 的模型 */
 export const ROUTE_400_MSG = "functions parameter of the code model must be provided";
 
 /** transport 层故障（无帧）：status=4xx/5xx 或 timeout；分类靠 signal */

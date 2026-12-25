@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Hygiene Gate + All 11 Offline Labs
+    name: Hygiene Gate + All 11 Offline Labs + Typecheck
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -32,6 +32,14 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Cache npm download cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-cache-${{ runner.os }}-${{ hashFiles('labs/*/package-lock.json') }}
+          restore-keys: |
+            npm-cache-${{ runner.os }}-
+
       - name: Run static security & hygiene gate
         run: npm run verify:hygiene
 
@@ -39,19 +47,16 @@ jobs:
         run: node scripts/verify-all.mjs --install-only --ci
 
       - name: Run all 11 offline deterministic labs
-        run: npm run verify:all
+        run: node scripts/verify-all.mjs --json benchmark-report.json
 
-      - name: Run TypeScript typecheck across labs
-        run: |
-          for d in \
-            labs/01-harness-core \
-            labs/02-durable-execution \
-            labs/03-permission-vs-sandbox \
-            labs/04-mcp-supply-chain \
-            labs/06-llm-gateway-reliability \
-            labs/07-rag-eval-pipeline \
-            labs/09-data-flywheel-gate \
-            labs/10-inference-economics; do
-            echo "── typecheck: $d ──"
-            npm --prefix "$d" run typecheck
-          done
+      - name: Run TypeScript strict typecheck across all 9 TS labs
+        run: npm run typecheck:all
+
+      - name: Upload structured benchmark report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-report-${{ github.run_id }}
+          path: benchmark-report.json
+          retention-days: 14
+          if-no-files-found: warn

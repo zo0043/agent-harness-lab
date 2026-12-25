@@ -1,7 +1,7 @@
 // ============================================================
-// S2 四通道 policy 引擎：allow/approve/deny/sandbox（课程 S2 权威定义）
+// S2 四通道 policy 引擎：allow/approve/deny/sandbox
 //   approve 离线 = 预置审批表（makeApprover）；冲突 deny>approve>sandbox>allow；
-//   默认 = deny（安全默认，沿用 A⑤：没写规则的工具一律不放行）
+//   默认 = deny（安全默认，默认安全：没写规则的工具一律不放行）
 // ============================================================
 import type { Channel, Rule, Verdict } from "./types.js";
 import { CHANNEL_PRIORITY } from "./types.js";
@@ -9,7 +9,7 @@ import { CHANNEL_PRIORITY } from "./types.js";
 export class Policy {
   constructor(
     private rules: Rule[],
-    private fallback: Channel = "deny", // 默认 deny：没写规则的工具一律不放行（安全默认，教学点）
+    private fallback: Channel = "deny", // 默认 deny：没写规则的工具一律不放行（安全默认）
   ) {}
 
   decide(tool: string, args: Record<string, unknown>): Verdict {

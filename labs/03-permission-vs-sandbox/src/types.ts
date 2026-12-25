@@ -7,7 +7,7 @@ export type Channel = "allow" | "approve" | "deny" | "sandbox";
 
 /**
  * 冲突优先级：deny > approve > sandbox > allow
- * 课程 S2 未给出四通道冲突顺序，这里由 A⑤ 的 deny>approve>allow 扩展：
+ * 策略引擎 未给出四通道冲突顺序，这里基于 deny>approve>allow 扩展：
  * sandbox 是"更受限的执行方式"，插在 approve 与 allow 之间（隔离更多者优先，安全默认）
  */
 export const CHANNEL_PRIORITY: readonly Channel[] = ["deny", "approve", "sandbox", "allow"];

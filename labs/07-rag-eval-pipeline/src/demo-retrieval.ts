@@ -7,7 +7,7 @@
  *      这是 S3（BM25）和 embedder 接口存在的动机
  *
  * 每道题附一个"已知相关文档"，打印它的最优排名——
- * 这是 recall@k 的雏形（T7：分母是相关集，不是 k）。
+ * 这是 recall@k 的雏形（口径：分母是相关集，不是 k）。
  */
 
 import { loadCorpus } from "./corpus.js";

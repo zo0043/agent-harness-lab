@@ -1,5 +1,5 @@
 /**
- * S5：golden set + recall@k + 错误归因——T7 的示波器。
+ * S5：golden set + recall@k + 错误归因——评测示波器。
  *
  * recall@k = |top-k ∩ relevant| / |relevant|（分母 = 相关集，不是 k）
  * 系统分 = 各题平均。
@@ -15,7 +15,7 @@
  *   rag.md 新增 4 张 mermaid + S1 扩写之后，rag.md#33 / rag.md#38 已不存在，rag.md#28/#29
  *   指向的是"实操复盘/确认题"段——相关 chunk 命中 0，却仍静默算出 recall 0.13（宣称值 1.00）。
  *   新版 gold = **文本锚点**：每个 gold 跨度一个 distinctive 中文子串（8-20 字、从
- *   notes/rag.md、notes/agent-harness.md、handoff.md 的现行内容 grep 得到、不含 markdown 符号）。
+ *   docs/、docs/、ops-changelog.md 的现行内容 grep 得到、不含 markdown 符号）。
  *   启动时对 corpus 全部 chunk 做子串匹配，把锚点解析成 chunk id（同一锚点可命中多个 chunk，全部算 gold）；
  *   **任一锚点匹配不到任何 chunk：立即打印 ❌（题号 + 锚点原文 + 建议）并以非零码退出**——
  *   指针失效从"静默错数"变成"响亮失败"，绝不再静默 0.00。

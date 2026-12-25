@@ -1,8 +1,8 @@
 // ============================================================
-// 类型定义 —— 对应课程：② loop / ③ 工具协议 / ⑥⑦ 会话 / ⑨ 轨迹
+// 类型定义 —— loop / 工具协议 / 会话 / 轨迹
 // ============================================================
 
-/** 模型生成的一次工具调用请求（注意：请求 ≠ 执行，见课程第 1 节） */
+/** 模型生成的一次工具调用请求（注意：请求 ≠ 执行） */
 export interface ToolCall {
   id: string;
   name: string;
@@ -15,7 +15,7 @@ export interface AssistantMessage {
   tool_calls?: ToolCall[];
 }
 
-/** 工具结果回写消息：成功/错误/拒绝 都是合法结果（课程 ③） */
+/** 工具结果回写消息：成功/错误/拒绝 都是合法结果 */
 export interface ToolMessage {
   role: "tool";
   tool_call_id: string;
@@ -33,12 +33,12 @@ export type Message =
 export interface ToolSpec {
   name: string;
   description: string;
-  parameters: Record<string, unknown>; // JSON Schema（教学子集）
+  parameters: Record<string, unknown>; // JSON Schema（最小子集）
   readonly?: boolean;
   execute(args: Record<string, unknown>): Promise<string>;
 }
 
-/** 轨迹事件（JSONL 一行一条）：日志是唯一事实源，上下文由日志派生（课程 ⑥） */
+/** 轨迹事件（JSONL 一行一条）：日志是唯一事实源，上下文由日志派生 */
 export type TrajectoryEvent =
   | { kind: "init"; system: string; user: string; startedAt: number }
   | { kind: "model_response"; assistant: AssistantMessage; finishReason: string; ms: number; usage?: { prompt_tokens?: number; completion_tokens?: number } }

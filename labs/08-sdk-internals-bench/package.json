@@ -8,6 +8,7 @@
     "verify": "bash scripts/compare-assert.sh",
     "compare": "tsx src/compare.ts",
     "compare:assert": "bash scripts/compare-assert.sh",
+    "typecheck": "tsc --noEmit",
     "smoke": "tsx src/smoke.ts",
     "demo": "tsx src/demo.ts"
   },

@@ -1,9 +1,9 @@
 // 记忆检索层 —— 词法路（BM25 / IDF 定价）∥ 向量路（确定性 hash embedding）→ RRF 融合
 //
-// 对齐 notes/long-term-memory.md：
-//   §S4「混合检索：向量（dense）∥ BM25（lexical）」+ §S4 设计要点「记忆里专有名词/ID 多，BM25 这一路尤其不可省」
-//   §S4「RRF 融合（k=60，Cormack et al. 2009）：向量分数 ∈[-1,1]、BM25 无界，不可直接相加，用排名做公共货币」
-//   §S10 步骤 4.3「BM25 路命中罕见词 pnpm（高 IDF）→ 排 #1；向量路命中语义 → 排 #3」
+// 对齐 docs/：
+//   「混合检索：向量（dense）∥ BM25（lexical）」+  设计要点「记忆里专有名词/ID 多，BM25 这一路尤其不可省」
+//   「RRF 融合（k=60，Cormack et al. 2009）：向量分数 ∈[-1,1]、BM25 无界，不可直接相加，用排名做公共货币」
+//    步骤 4.3「BM25 路命中罕见词 pnpm（高 IDF）→ 排 #1；向量路命中语义 → 排 #3」
 //
 // 与 rag-demo/ 的关系（诚实标注，不吹）：机制同源（同一套 tokenizer 约定：拉丁整词 + CJK bigram；
 // 同一套 BM25 公式），但**参数与实现是各自独立的**——rag-demo 用 k1=1.5/b=0.75 + FNV-1a 768 维 HashEmbedder，
@@ -67,7 +67,7 @@ export function rrfFuse(rankings, k = RRF_K) {
       acc.set(r.item, cur);
     });
   });
-  // 同分裁决：先词法路排名（记忆场景专有词/ID 多，[S4] 明确"BM25 这一路尤其不可省"），再向量路，最后 id。
+  // 同分裁决：先词法路排名（记忆场景专有词/ID 多，[] 明确"BM25 这一路尤其不可省"），再向量路，最后 id。
   // 没有这层裁决，两路各投一票的条目会退化成 id 序，等于把"哪一路更可信"的信息丢掉。
   const tie = (a, b) => (a.lexRank ?? Infinity) - (b.lexRank ?? Infinity) ||
     (a.vecRank ?? Infinity) - (b.vecRank ?? Infinity) || (a.item.id < b.item.id ? -1 : 1);
@@ -76,7 +76,7 @@ export function rrfFuse(rankings, k = RRF_K) {
 
 /**
  * 确定性 hash embedding（64 维字符三元组计数，L2 归一）。
- * §S10 步骤 3 的 schema 里 embedding 是一等字段；§S10 步骤 7.2 要求删除时"清空向量"——
+ *  步骤 3 的 schema 里 embedding 是一等字段； 步骤 7.2 要求删除时"清空向量"——
  * 因此它必须是可写入字段（不是每次查询现算），否则"清空"无从断言。
  */
 export function embed(text) {
