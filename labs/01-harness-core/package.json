@@ -1,0 +1,31 @@
+{
+  "name": "01-harness-core",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "From-scratch TypeScript Agent Harness: SSE tool-call stream reassembly, JSON schema validation, default-deny permission gate, JSONL crash recovery, head-tail context compaction, and OTel GenAI tracing.",
+  "scripts": {
+    "verify": "tsx src/test-compact.ts && tsx src/otel-assert.ts",
+    "test:compact": "tsx src/test-compact.ts",
+    "test:otel": "tsx src/otel-assert.ts",
+    "typecheck": "tsc --noEmit",
+    "demo": "tsx src/demo.ts",
+    "demo:crash": "tsx src/demo.ts --fresh --crash",
+    "demo:reject": "tsx src/demo.ts --fresh --no-approve",
+    "demo:compact": "tsx src/demo.ts --fresh --compact",
+    "demo:otel": "tsx src/demo.ts --fresh --otel",
+    "demo:otel:mock": "tsx src/otel-mock.ts",
+    "demo:otel:assert": "tsx src/otel-assert.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.6.0"
+  },
+  "dependencies": {
+    "@opentelemetry/api": "^1.9.1",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.223.0",
+    "@opentelemetry/resources": "^2.12.0",
+    "@opentelemetry/sdk-trace-base": "^2.12.0"
+  }
+}

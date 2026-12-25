@@ -1,0 +1,17 @@
+{
+  "name": "09-data-flywheel-gate",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Deterministic agent evaluation data-flywheel & single-variable attribution gate: ledger state machine, 3-stage curation/deduplication, T+5 delayed labeling, binary signal precision/F1 metrics, and propose/reject decision gate.",
+  "scripts": {
+    "verify": "tsx src/verify.ts",
+    "demo": "tsx src/demo.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.6.0"
+  }
+}

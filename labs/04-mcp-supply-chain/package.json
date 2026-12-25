@@ -1,0 +1,17 @@
+{
+  "name": "04-mcp-supply-chain",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MCP supply-chain tool-output poisoning attack vs. 4-layer defense-in-depth (sanitization, policy gate, egress allowlist, FNV-1a audit log) + single-layer ablation proof.",
+  "scripts": {
+    "verify": "tsx src/demo.ts",
+    "demo": "tsx src/demo.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.6.0"
+  }
+}

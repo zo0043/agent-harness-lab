@@ -1,0 +1,17 @@
+{
+  "name": "03-permission-vs-sandbox",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Four-channel policy engine (deny > approve > sandbox > allow) + path/env/network confinement + ghost container incident replay proving Permission Gate != Sandbox.",
+  "scripts": {
+    "verify": "tsx src/demo.ts",
+    "demo": "tsx src/demo.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.6.0"
+  }
+}

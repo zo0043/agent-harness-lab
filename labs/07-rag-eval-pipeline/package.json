@@ -1,0 +1,20 @@
+{
+  "name": "07-rag-eval-pipeline",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-runtime-dependency hybrid RAG & evaluation pipeline: heading-aware chunker, 768-dim FNV-1a hash embedder || BM25 explain() pricing -> RRF fusion, mandatory citation & abstention guardrails, and text-anchored 10-question golden set evaluation.",
+  "scripts": {
+    "verify": "tsx src/verify.ts",
+    "demo:eval": "tsx src/evaluate.ts",
+    "demo:retrieval": "tsx src/demo-retrieval.ts",
+    "demo:bm25": "tsx src/demo-bm25.ts",
+    "demo:rag": "tsx src/demo-rag.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.6.0"
+  }
+}

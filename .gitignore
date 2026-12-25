@@ -1,0 +1,41 @@
+# Dependencies & build caches
+node_modules/
+**/node_modules/
+dist/
+build/
+*.tsbuildinfo
+
+# Python caches
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
+*.credentials*
+
+# Lab runtime artifacts (ephemeral / regenerated during verification)
+labs/00-whiteboard-loop/.trajectories/
+labs/01-harness-core/trajectories/*.jsonl
+!labs/01-harness-core/trajectories/*.example.jsonl
+labs/01-harness-core/workspace/out/
+labs/02-durable-execution/.state/
+labs/08-sdk-internals-bench/.claude-home/
+labs/08-sdk-internals-bench/out/
+labs/08-sdk-internals-bench/.compare-trace.json
+labs/08-sdk-internals-bench/.assert-watcher*
+check.log
+**/check.log
+
+# OS / IDE noise
+.DS_Store
+**/.DS_Store
+.idea/
+.vscode/

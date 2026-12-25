@@ -1,0 +1,28 @@
+{
+  "name": "agent-harness-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Systems engineering labs & deterministic benchmarks for production AI Agent Harnesses: SIGKILL crash recovery, permission gate vs. sandbox, MCP supply-chain defense, memory red-teaming, LLM gateway reliability, and multi-SDK internals.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "install:all": "node scripts/verify-all.mjs --install-only",
+    "verify:all": "node scripts/verify-all.mjs",
+    "verify:hygiene": "node scripts/verify-hygiene.mjs",
+    "verify": "node scripts/verify-hygiene.mjs && node scripts/verify-all.mjs",
+    "lab:00": "python3 labs/00-whiteboard-loop/agent_whiteboard.py --selftest",
+    "lab:01": "npm --prefix labs/01-harness-core run verify",
+    "lab:02": "npm --prefix labs/02-durable-execution run verify",
+    "lab:03": "npm --prefix labs/03-permission-vs-sandbox run verify",
+    "lab:04": "npm --prefix labs/04-mcp-supply-chain run verify",
+    "lab:05": "npm --prefix labs/05-memory-governance run verify",
+    "lab:06": "npm --prefix labs/06-llm-gateway-reliability run verify",
+    "lab:07": "npm --prefix labs/07-rag-eval-pipeline run verify",
+    "lab:08": "npm --prefix labs/08-sdk-internals-bench run verify",
+    "lab:09": "npm --prefix labs/09-data-flywheel-gate run verify",
+    "lab:10": "npm --prefix labs/10-inference-economics run verify"
+  }
+}

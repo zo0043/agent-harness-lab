@@ -1,0 +1,57 @@
+name: CI · Offline Verification & Security Hygiene
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Hygiene Gate + All 11 Offline Labs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run static security & hygiene gate
+        run: npm run verify:hygiene
+
+      - name: Install lab dependencies (frozen lockfiles)
+        run: node scripts/verify-all.mjs --install-only --ci
+
+      - name: Run all 11 offline deterministic labs
+        run: npm run verify:all
+
+      - name: Run TypeScript typecheck across labs
+        run: |
+          for d in \
+            labs/01-harness-core \
+            labs/02-durable-execution \
+            labs/03-permission-vs-sandbox \
+            labs/04-mcp-supply-chain \
+            labs/06-llm-gateway-reliability \
+            labs/07-rag-eval-pipeline \
+            labs/09-data-flywheel-gate \
+            labs/10-inference-economics; do
+            echo "── typecheck: $d ──"
+            npm --prefix "$d" run typecheck
+          done

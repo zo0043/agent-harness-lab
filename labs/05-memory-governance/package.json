@@ -1,0 +1,14 @@
+{
+  "name": "05-memory-governance",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-dependency long-term memory governance engine (write/read/lineage-forget + JSONL cross-process persistence) validated by 16 red-team probes and 18/18 layer-by-layer ablation checks.",
+  "scripts": {
+    "verify": "node test.mjs && node test.mjs --ablate && node test.mjs --persist",
+    "demo": "node src/demo.mjs",
+    "test": "node test.mjs",
+    "test:ablate": "node test.mjs --ablate",
+    "test:persist": "node test.mjs --persist"
+  }
+}

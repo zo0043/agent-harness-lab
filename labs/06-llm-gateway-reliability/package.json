@@ -1,0 +1,17 @@
+{
+  "name": "06-llm-gateway-reliability",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Deterministic LLM invocation & gateway reliability lab: multi-frame SSE reassembly & mid-stream faults, schema vs. semantic validation, prompt-cache prefix stability, 4xx/5xx retry classification, capability-aware fallback routing, and per-model cost attribution.",
+  "scripts": {
+    "verify": "tsx src/verify.ts",
+    "demo": "tsx src/demo.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.6.0"
+  }
+}
